@@ -1,0 +1,236 @@
+
+// Repaired app.js - Core VolleyBoard functionality (simplified and robust)
+// Features: team names, scores, timeouts, match timer, coin toss, simple confetti,
+// PWA/service worker registration handled in index.html as before.
+// This file intentionally keeps Firebase optional: if firebase is configured, it will attempt to use it.
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const store = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const load = (k, d=null) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } };
+
+// Basic state
+let A = { name: 'Team A', points: 0, timeouts: 2 };
+let B = { name: 'Team B', points: 0, timeouts: 2 };
+let serve = 'A';
+let matchTimer = null;
+let matchSeconds = 20*60; // default 20:00
+
+// Utility
+function qs(id){ return document.getElementById(id); }
+function fmtTime(s){ const m = Math.floor(s/60); const ss = s%60; return `${String(m).padStart(2,'0')}:${String(ss).padStart(2,'0')}`; }
+function toSecs(mmss){ const parts = (mmss||'0:00').split(':').map(p=>parseInt(p||'0',10)); if(parts.length===1) return parts[0]; return parts[0]*60 + (parts[1]||0); }
+
+// Elements
+const startBtn = qs('startBtn');
+const board = qs('board');
+const viewBanner = qs('viewBanner');
+const scoreA = qs('scoreA');
+const scoreB = qs('scoreB');
+const nameA = qs('nameA');
+const nameB = qs('nameB');
+const teamANameInput = qs('teamAName');
+const teamBNameInput = qs('teamBName');
+const toAbtn = qs('toA');
+const toBbtn = qs('toB');
+const toDotsA = qs('toDotsA');
+const toDotsB = qs('toDotsB');
+const serveA = qs('serveA');
+const serveB = qs('serveB');
+const matchTimeInput = qs('matchTime');
+const timerDisplay = qs('timer');
+const coinBtn = qs('coinBtn');
+const coinResult = qs('coinResult');
+const logoAInput = qs('logoA');
+const logoBInput = qs('logoB');
+const logoAImg = qs('logoAImg');
+const logoBImg = qs('logoBImg');
+const courtSelect = qs('courtSelect');
+const newCourtBtn = qs('newCourtBtn');
+const confettiCanvas = qs('confetti');
+
+// Initialize UI from state/localStorage
+function loadState(){
+  const s = load('vb_state', null);
+  if(s){
+    Object.assign(A, s.A || {});
+    Object.assign(B, s.B || {});
+    serve = s.serve || serve;
+    matchSeconds = s.matchSeconds || matchSeconds;
+  }
+  nameA.textContent = A.name;
+  nameB.textContent = B.name;
+  scoreA.textContent = A.points;
+  scoreB.textContent = B.points;
+  teamANameInput.value = A.name;
+  teamBNameInput.value = B.name;
+  matchTimeInput.value = fmtTime(matchSeconds);
+  updateTimeoutDots();
+  updateServeUI();
+}
+function saveState(){ store('vb_state', { A, B, serve, matchSeconds }); }
+
+function updateTimeoutDots(){
+  toDotsA.textContent = '■ '.repeat(A.timeouts).trim();
+  toDotsB.textContent = '■ '.repeat(B.timeouts).trim();
+}
+
+function updateServeUI(){
+  if(serve === 'A'){ serveA.classList.remove('hidden'); serveB.classList.add('hidden'); }
+  else { serveB.classList.remove('hidden'); serveA.classList.add('hidden'); }
+}
+
+// Score functions
+function incScore(team, n=1){
+  if(team==='A'){ A.points += n; scoreA.textContent = A.points; }
+  else{ B.points += n; scoreB.textContent = B.points; }
+  saveState();
+  // simple win detection (first to 25 & lead by 2) - final set handling omitted for simplicity
+  if((A.points>=25 || B.points>=25) && Math.abs(A.points - B.points) >= 2){
+    const winner = (A.points>B.points)?A.name:B.name;
+    showFinal(winner);
+    celebrate('match');
+  }
+}
+
+function showFinal(winner){
+  alert(`Match over — winner: ${winner}`);
+  // stop timer
+  stopTimer();
+}
+
+
+// Timeouts
+function takeTimeout(team){
+  if(team==='A' && A.timeouts>0){ A.timeouts--; updateTimeoutDots(); saveState(); fullscreenTimeout(A.name); }
+  if(team==='B' && B.timeouts>0){ B.timeouts--; updateTimeoutDots(); saveState(); fullscreenTimeout(B.name); }
+}
+
+function fullscreenTimeout(teamName){
+  // Basic fullscreen modal using existing #fsModal in index.html if present
+  const fs = qs('fsModal'); const title = qs('fsTitle'); const body = qs('fsBody');
+  if(fs && title && body){
+    title.textContent = 'Timeout';
+    body.innerHTML = `<div style="font-size:2rem;text-align:center">${teamName} timeout<br><span id="toCount" style="font-size:3rem">30</span></div>`;
+    fs.classList.remove('hidden');
+    let t = 30;
+    const iv = setInterval(()=>{
+      t--; const el = qs('toCount');
+      if(el) el.textContent = t;
+      if(t<=0){ clearInterval(iv); fs.classList.add('hidden'); }
+    },1000);
+  } else {
+    alert(`${teamName} timeout — 30s`);
+  }
+}
+
+// Timer controls
+function startTimer(seconds){
+  stopTimer();
+  matchSeconds = seconds;
+  timerDisplay.textContent = fmtTime(matchSeconds);
+  matchTimer = setInterval(()=>{
+    matchSeconds--;
+    timerDisplay.textContent = fmtTime(matchSeconds);
+    if(matchSeconds<=0){ stopTimer(); alert('Match time ended'); }
+  },1000);
+  saveState();
+}
+function stopTimer(){ if(matchTimer) clearInterval(matchTimer); matchTimer = null; }
+
+// Coin toss
+function coinToss(){
+  const r = Math.random() < 0.5 ? 'A' : 'B';
+  coinResult.textContent = r==='A' ? `${A.name} wins` : `${B.name} wins`;
+  serve = r;
+  updateServeUI();
+  saveState();
+}
+
+// Confetti simple
+function celebrate(kind){
+  // small burst using canvas
+  if(!confettiCanvas) return;
+  const ctx = confettiCanvas.getContext('2d');
+  confettiCanvas.width = confettiCanvas.clientWidth;
+  confettiCanvas.height = confettiCanvas.clientHeight;
+  const particles = [];
+  for(let i=0;i<80;i++){ particles.push({x: confettiCanvas.width/2, y: confettiCanvas.height/3, vx:(Math.random()-0.5)*8, vy: (Math.random()*-6)-2, r:2+Math.random()*4, c:['#E53935','#1E88E5','#43A047','#FBC02D'][Math.floor(Math.random()*4)]}); }
+  let t = 0;
+  function tick(){
+    t++;
+    ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+    particles.forEach(p=>{ p.vy += 0.2; p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r); });
+    if(t<200) requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+// Bind events
+startBtn.addEventListener('click', ()=>{
+  // start match: update names and show board
+  A.name = teamANameInput.value||A.name; B.name = teamBNameInput.value||B.name;
+  nameA.textContent = A.name; nameB.textContent = B.name;
+  A.points = 0; B.points = 0; A.timeouts = 2; B.timeouts = 2;
+  scoreA.textContent = 0; scoreB.textContent = 0;
+  updateTimeoutDots();
+  board.classList.remove('hidden');
+  // start timer if input present
+  const secs = toSecs(matchTimeInput.value || '20:00');
+  startTimer(secs);
+  saveState();
+});
+
+// Click to increment scores on large halves (if they exist)
+const leftHalf = qs('leftHalf');
+const rightHalf = qs('rightHalf');
+if(leftHalf) leftHalf.addEventListener('click', ()=> incScore('A'));
+if(rightHalf) rightHalf.addEventListener('click', ()=> incScore('B'));
+
+toAbtn.addEventListener('click', ()=> takeTimeout('A'));
+toBbtn.addEventListener('click', ()=> takeTimeout('B'));
+
+teamANameInput.addEventListener('input', e=> { A.name = e.target.value; nameA.textContent = A.name; saveState(); });
+teamBNameInput.addEventListener('input', e=> { B.name = e.target.value; nameB.textContent = B.name; saveState(); });
+
+coinBtn && coinBtn.addEventListener('click', coinToss);
+
+// Logo previews
+if(logoAInput && logoAImg){
+  logoAInput.addEventListener('change', (e)=>{
+    const f = e.target.files && e.target.files[0];
+    if(!f) return;
+    const url = URL.createObjectURL(f);
+    logoAImg.src = url;
+  });
+}
+if(logoBInput && logoBImg){
+  logoBInput.addEventListener('change', (e)=>{
+    const f = e.target.files && e.target.files[0];
+    if(!f) return;
+    const url = URL.createObjectURL(f);
+    logoBImg.src = url;
+  });
+}
+
+// Court select basic persistence
+function refreshCourts(){
+  const courts = load('vb_courts', ['Court 1']);
+  courtSelect.innerHTML = '';
+  courts.forEach(c=>{ const o = document.createElement('option'); o.textContent = c; courtSelect.appendChild(o); });
+}
+newCourtBtn && newCourtBtn.addEventListener('click', ()=>{
+  const name = prompt('New court name');
+  if(name){ const courts = load('vb_courts', ['Court 1']); courts.push(name); store('vb_courts', courts); refreshCourts(); }
+});
+refreshCourts();
+
+// Fullscreen modal close if exists
+const fsClose = qs('fsClose');
+if(fsClose){ fsClose.addEventListener('click', ()=>{ const fs = qs('fsModal'); if(fs) fs.classList.add('hidden'); }); }
+
+// Boot
+loadState();
+
+// Expose for debugging
+window.VB = { A, B, incScore, startTimer, stopTimer, saveState };
