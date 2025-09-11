@@ -59,3 +59,13 @@ label{color:var(--muted)}input,select,textarea,button{border-radius:10px;border:
 .dots{letter-spacing:3px}
 .rotation{font-size:14px;color:#fff8}
 .centerBtns{display:flex;gap:8px}
+
+/* Viewer mode banner */
+#viewBanner {
+  background:#1E88E5;
+  color:white;
+  text-align:center;
+  padding:6px;
+  font-size:0.9rem;
+  font-weight:bold;
+}

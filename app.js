@@ -312,7 +312,27 @@ function applyColors(){
 }
 
 
+
+// Viewer mode detection
+const urlParams = new URLSearchParams(window.location.search);
+const roomParam = urlParams.get('room');
+let isViewer = !!roomParam;
+if(isViewer){
+  document.body.classList.add('viewer');
+  const vb = document.getElementById('viewBanner');
+  if(vb) vb.classList.remove('hidden');
+}
+
 // Boot
+
+// Hide operator controls in viewer mode
+if(isViewer){
+  ['startBtn','resetBtn','toA','toB','coinBtn','newCourtBtn','colorA','colorB','teamAName','teamBName','logoA','logoB','liveCreate','liveJoin'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.style.display = 'none';
+  });
+}
+
 loadState(); bindUI(); refreshUI(); applyColors();
 
 // expose for debugging
