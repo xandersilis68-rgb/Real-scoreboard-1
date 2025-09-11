@@ -80,3 +80,10 @@ Spectators cannot change scores or settings — they only see the clean scoreboa
 
 ### 🎉 Confetti for Viewers
 When a team wins, spectators in Viewer Mode see the same confetti celebration as the Operator screen — synced live from Firestore.
+
+
+### 📺 Basic Viewer Mode
+Spectators join with a match code and see a **fullscreen scoreboard**:
+- Team names & scores only  
+- Clean split screen, centered vertically & horizontally  
+- Live updates from Firestore (operator is the single source of truth)  

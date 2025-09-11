@@ -64,3 +64,26 @@ label{color:var(--muted)}input,select,textarea,button{border-radius:10px;border:
 #board{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;align-items:stretch;margin:0;padding:0}
 .half{flex:1 1 50%;height:100%;min-width:0}
 .centerBar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:transparent;border:none}
+
+/* Basic viewer scoreboard */
+.viewerBoard {
+  position:fixed; top:0; left:0; right:0; bottom:0;
+  display:flex; align-items:stretch; margin:0; padding:0;
+}
+.viewerHalf {
+  flex:1 1 50%; display:flex; flex-direction:column;
+  justify-content:center; align-items:center;
+  min-width:0; height:100%;
+}
+.viewerTeamName {
+  font-size:clamp(1rem,6vw,5rem);
+  font-weight:bold;
+  margin-bottom:1rem;
+  text-align:center;
+  word-break:break-word;
+}
+.viewerScore {
+  font-size:clamp(3rem,20vw,18rem);
+  line-height:1;
+  font-weight:bold;
+}
