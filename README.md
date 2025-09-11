@@ -56,3 +56,23 @@ This fixed package was prepared automatically. If you want, I can:
 - Add richer animations between sets and a nicer match summary screen.
 - Export match history to CSV/JSON and implement bracket saving/exporting.
 
+
+
+### 👀 Viewer Mode
+
+To share the scoreboard live with spectators:
+
+1. On the operator device, click **Go Live**.  
+2. The app generates a room code and a link like:  
+
+   ```
+   https://<your-username>.github.io/<repo>/?room=ABC123
+   ```
+
+3. Share this link with spectators.  
+4. When opened, the site loads in **Viewer Mode**:
+   - ❌ No controls or setup options are shown.  
+   - ✅ Only the live scoreboard is visible (team names, colors, scores, sets, timers).  
+   - ✅ Updates in realtime via Firestore.  
+
+Spectators cannot change scores or settings — they only see the clean scoreboard synced live.

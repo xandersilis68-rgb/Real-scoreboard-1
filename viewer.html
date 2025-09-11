@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VolleyBoard Viewer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="viewerMain" class="screen">
+    <section id="joinScreen" class="card" style="max-width:540px;margin:40px auto;text-align:center;">
+      <h2>Join a Match</h2>
+      <p>Enter the 6-character match code provided by the operator</p>
+      <input id="joinCode" placeholder="ABC123" style="font-size:1.4rem;padding:12px;text-align:center" />
+      <div style="margin-top:12px"><button id="joinBtn" class="btn cta">Join</button></div>
+      <div style="margin-top:10px;color:var(--muted)">You will be in VIEWER mode — no controls.</div>
+    </section>
+
+    <section id="viewerBoard" class="screen hidden">
+      <div id="viewBanner">Viewer Mode</div>
+      <section id="board" class="screen">
+        <div class="half" id="leftHalf">
+          <div class="teamHeader"><img id="logoAImg" class="logo" alt="A" /><div class="nameLine"><span id="nameA" class="teamName">Team A</span></div></div>
+          <div class="score" id="scoreA">0</div>
+          <div class="bar"><div id="toDotsA" class="dots"></div></div>
+        </div>
+        <div class="half" id="rightHalf">
+          <div class="teamHeader"><div class="nameLine"><span id="nameB" class="teamName">Team B</span></div><img id="logoBImg" class="logo" alt="B" /></div>
+          <div class="score" id="scoreB">0</div>
+          <div class="bar"><div id="toDotsB" class="dots"></div></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<script src="firebase-config.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>

@@ -147,6 +147,7 @@ function checkSetWin(){
 function incScore(team, n=1){
   if(state.viewOnly || state.inBreak) return;
   if(team==='A') state.A.points += n; else state.B.points += n;
+  save();
   // switch serve to scoring team (optional)
   state.serve = team;
   checkSetWin();
@@ -249,7 +250,9 @@ function coinToss(){ const r = Math.random()<0.5? 'A':'B'; state.serve = r; elem
 function bindUI(){
   // mode chips
   document.querySelectorAll('#modeChips .chip').forEach(btn=> btn.addEventListener('click', ()=>{ state.mode = btn.dataset.mode; save(); refreshUI(); }));
-  document.querySelectorAll('#timedChips .chip').forEach(btn=> btn.addEventListener('click', ()=>{ state.timed = (btn.dataset.timed==='true'); if(state.timed) startMatchTimer(); else stopMatchTimer(); save(); refreshUI(); }));
+  document.querySelectorAll('#timedChips .chip').forEach(btn=> btn.addEventListener('click', ()=>{ state.timed = (btn.dataset.timed==='true'); if(state.timed) startMatchTimer();
+    // force a periodic push while running
+    if(state.liveRoom){ setInterval(()=>{ if(state.liveRoom) pushLive(); },5000); } else stopMatchTimer(); save(); refreshUI(); }));
   elems.startBtn && elems.startBtn.addEventListener('click', ()=>{
     // initialize match
     state.A.name = document.getElementById('teamAName').value || state.A.name;
@@ -266,6 +269,8 @@ function bindUI(){
     // show board
     elems.board && elems.board.classList.remove('hidden');
     if(state.timed) startMatchTimer();
+    // force a periodic push while running
+    if(state.liveRoom){ setInterval(()=>{ if(state.liveRoom) pushLive(); },5000); }
   });
   // halves scoring
   elems.leftHalf && elems.leftHalf.addEventListener('click', ()=> incScore('A'));
@@ -312,27 +317,7 @@ function applyColors(){
 }
 
 
-
-// Viewer mode detection
-const urlParams = new URLSearchParams(window.location.search);
-const roomParam = urlParams.get('room');
-let isViewer = !!roomParam;
-if(isViewer){
-  document.body.classList.add('viewer');
-  const vb = document.getElementById('viewBanner');
-  if(vb) vb.classList.remove('hidden');
-}
-
 // Boot
-
-// Hide operator controls in viewer mode
-if(isViewer){
-  ['startBtn','resetBtn','toA','toB','coinBtn','newCourtBtn','colorA','colorB','teamAName','teamBName','logoA','logoB','liveCreate','liveJoin'].forEach(id=>{
-    const el = document.getElementById(id);
-    if(el) el.style.display = 'none';
-  });
-}
-
 loadState(); bindUI(); refreshUI(); applyColors();
 
 // expose for debugging
