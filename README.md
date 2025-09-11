@@ -76,3 +76,7 @@ To share the scoreboard live with spectators:
    - ✅ Updates in realtime via Firestore.  
 
 Spectators cannot change scores or settings — they only see the clean scoreboard synced live.
+
+
+### 🎉 Confetti for Viewers
+When a team wins, spectators in Viewer Mode see the same confetti celebration as the Operator screen — synced live from Firestore.

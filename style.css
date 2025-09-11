@@ -23,8 +23,8 @@ input[type="color"] { vertical-align:middle; height:28px; width:36px; border:non
 @media(min-width:900px){
   /* Desktop spectator: center the board and increase font sizes */
   .screen{ max-width:1100px; margin:0 auto; }
-  .score{ font-size:8rem; }
-  .teamName{ font-size:2.4rem; }
+  .score{font-size:clamp(3rem,20vw,18rem);line-height:1;text-align:center;font-weight:bold;}
+  .teamName{font-size:clamp(1rem,6vw,5rem);font-weight:bold;}
 }
 /* end additions */
 
@@ -45,8 +45,8 @@ label{color:var(--muted)}input,select,textarea,button{border-radius:10px;border:
 #board{position:fixed;inset:0;display:flex;align-items:stretch;}
 
 .half{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;user-select:none}
-.nameLine{display:flex;align-items:center;gap:8px;font-weight:800;font-size:26px}.teamName{padding:4px 8px;background:#00000040;border-radius:8px}
-.score{font-size:18vw;line-height:1;font-weight:900;text-shadow:0 4px 16px rgba(0,0,0,.25)}
+.nameLine{display:flex;align-items:center;gap:8px;font-weight:800;font-size:26px}.teamName{font-size:clamp(1rem,6vw,5rem);font-weight:bold;}
+.score{font-size:clamp(3rem,20vw,18rem);line-height:1;text-align:center;font-weight:bold;}
 .centerBar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;min-width:220px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:transparent;border:none;}
 /* Fullscreen modal "window" */
 .fsModal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:20}
@@ -60,3 +60,7 @@ label{color:var(--muted)}input,select,textarea,button{border-radius:10px;border:
 .dots{letter-spacing:3px}
 .rotation{font-size:14px;color:#fff8}
 .centerBtns{display:flex;gap:8px}
+
+#board{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;align-items:stretch;margin:0;padding:0}
+.half{flex:1 1 50%;height:100%;min-width:0}
+.centerBar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:transparent;border:none}

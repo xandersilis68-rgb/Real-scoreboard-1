@@ -9,6 +9,15 @@
   <meta name="theme-color" content="#0b0b0f"/>
 </head>
 <body>
+
+  <main id="welcomeScreen" class="screen" style="text-align:center;margin-top:20vh">
+    <h1>🏐 Volleyball Scoreboard</h1>
+    <p>Select a mode to continue:</p>
+    <button id="modeOperator" class="btn cta">Operator</button>
+    <button id="modeViewer" class="btn">Viewer</button>
+    <div style="margin-top:1em"><button id="themeToggle" class="btn">Toggle Theme</button></div>
+  </main>
+  
 <header class="appbar">
   <div class="left">
     <button id="homeBtnTop" class="icon-btn" title="Home">🏠</button>
@@ -200,5 +209,12 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+
+  <main id="viewerJoin" class="screen hidden" style="text-align:center;margin-top:20vh">
+    <h2>Join as Viewer</h2>
+    <input id="viewerCode" placeholder="Match Code" style="font-size:1.5rem;padding:0.5em;text-align:center" />
+    <div style="margin-top:1em"><button id="viewerJoinBtn" class="btn cta">Join</button></div>
+  </main>
+    
 </body>
 </html>

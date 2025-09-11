@@ -317,6 +317,57 @@ function applyColors(){
 }
 
 
+
+// Mode selection logic
+const welcomeScreen = document.getElementById('welcomeScreen');
+const modeOpBtn = document.getElementById('modeOperator');
+const modeViewBtn = document.getElementById('modeViewer');
+const themeToggle = document.getElementById('themeToggle');
+
+function showScreen(id){
+  document.querySelectorAll('main.screen,section.screen').forEach(el=> el.classList.add('hidden'));
+  const t = document.getElementById(id); if(t) t.classList.remove('hidden');
+}
+
+if(modeOpBtn){
+  modeOpBtn.addEventListener('click', ()=>{
+    showScreen('setup'); // assume operator starts at setup
+  });
+}
+if(modeViewBtn){
+  modeViewBtn.addEventListener('click', ()=>{
+    showScreen('viewerJoin');
+  });
+}
+if(themeToggle){
+  themeToggle.addEventListener('click', ()=>{
+    document.body.classList.toggle('light');
+  });
+}
+
+
+// Viewer join logic
+const viewerJoinBtn = document.getElementById('viewerJoinBtn');
+const viewerCodeInput = document.getElementById('viewerCode');
+if(viewerJoinBtn){
+  viewerJoinBtn.addEventListener('click', ()=>{
+    const code = viewerCodeInput.value.trim().toUpperCase();
+    if(!code) return;
+    const db = firebase.firestore();
+    const docRef = db.collection('vb_rooms').doc(code);
+    docRef.onSnapshot(snap=>{
+      if(snap.exists){
+        const data = snap.data();
+        state = Object.assign(state, data);
+        showScreen('board');
+        refreshUI(); applyColors();
+      }else{
+        alert('Room not found');
+      }
+    });
+  });
+}
+
 // Boot
 loadState(); bindUI(); refreshUI(); applyColors();
 
